@@ -20,7 +20,7 @@ This repository uses a **monorepo structure** with separate release workflows fo
   - `.github/workflows/app-release.yml` - Creates GitHub Release artifact
   - `.github/workflows/docker-publish-app.yml` - Publishes Docker image to GHCR
 - **Docker image**: `ghcr.io/earthobservations/wetterdienst-app:0.28.0`
-- **Deployment**: Railway.com (auto-deploy from main branch)
+- **Deployment**: Coolify (the `deploy` job of `docker-publish-app.yml` calls the Coolify deploy hook on an `app-v*` release tag; a push to `main` does not deploy)
 - **Command**: `gh release create app-v0.28.0 --title "App v0.28.0" --notes "..."`
 
 > Releases up to and including 0.12.1 originally used the `frontend-` tag prefix and the
@@ -372,8 +372,8 @@ released after step 3, never in the same PR as the backend.
   `docker run` pair in `docs/web-app/run-your-own.md`) starts the two images against each other.
 - [ ] The app image is attested: `gh attestation verify oci://ghcr.io/earthobservations/wetterdienst-app:X.Y.Z
   --repo earthobservations/wetterdienst` succeeds.
-- [ ] Railway deploys from `main` by itself (see "Railway Deployment"); check that `https://wetterdienst.eobs.org`
-  shows the backend 1.0.0 in its footer.
+- [ ] Coolify deploys from the release tag by itself (the `deploy` job of `docker-publish-app.yml`, see "Coolify
+  Deployment"); check that `https://wetterdienst.eobs.org` shows the backend 1.0.0 in its footer.
 
 ### 7. After the tag
 
@@ -402,13 +402,12 @@ Decided on 2026-11-08 and recorded on #2625 and #3137.
 - Both can be versioned independently
 - Consider semantic versioning for both
 
-## Railway Deployment
+## Coolify Deployment
 
-Railway automatically deploys from the `main` branch. App releases create versioned artifacts but don't automatically deploy to Railway. To trigger Railway deployment:
-
-1. **Option A**: Manual deployment from Railway dashboard
-2. **Option B**: Use Railway CLI: `railway up`
-3. **Option C**: Configure Railway webhook in app-release.yml (commented out)
+The app is deployed through Coolify from an `app-v*` release tag. The `deploy` job of
+`.github/workflows/docker-publish-app.yml` calls the Coolify deploy hook with `COOLIFY_APP_UUID` once the
+image is published; a push to `main` does not deploy. To trigger a deployment, publish an app release tag,
+or call the deploy hook as the workflow does.
 
 ## Why Monorepo?
 
@@ -419,7 +418,7 @@ Railway automatically deploys from the `main` branch. App releases create versio
 - Simplified dependency management
 
 ✅ **Separate releases because**:
-- Different deployment targets (PyPI vs Railway)
+- Different deployment targets (PyPI vs Coolify)
 - Independent versioning needs
 - App can update without backend release
 - Clear changelog separation

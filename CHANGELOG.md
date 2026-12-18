@@ -27,8 +27,9 @@ Types of changes:
 - `summarize` has a list of parameters of its own, wider than `interpolate`'s: it takes the
   nearest station's value and blends nothing, so it now answers a category (`precipitation_form`,
   the forecast weather codes), a count (`count_days_*`) and a phenology date, which it used to
-  leave out like `interpolate`. A `summarize` of a whole dataset (`daily/kl`) returns rows for
-  these too.
+  leave out like `interpolate`. A `summarize` of a whole dataset (`daily/kl`) now returns rows
+  for these too, beside the measurements: an existing call of a whole dataset gets these codes
+  and counts in its answer.
   What neither covers (a river's stage, a station's own error, a cloud layer) is still told by
   `parameter-not-estimated`, which an `interpolate` words with a hint to `summarize` where it
   answers. A radius set for such a parameter in `geo_station_distance` is read, not warned about
@@ -49,6 +50,8 @@ Types of changes:
   `kody_stacji.csv` gives its latitude and longitude the wrong way round, so a search by place
   never found it and one near there did. A position outside Poland that is inside once swapped is
   swapped; no other is touched. A filter on the old position needs the new one (GH-4834)
+- The repository's licence files say what the MIT licence covers and what it does not: `LICENSE.md` is the MIT
+  text alone, and the pictures of the app, the weather symbols and the provider data are in `NOTICE.md` (GH-4824)
 
 ### Fixed
 

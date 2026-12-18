@@ -18,6 +18,9 @@ at `/docs/rest-api/reference`, is a page of the app that reads the `/openapi.jso
 The image of the backend listens on port 7890, see [Docker](../usage/docker.md). Every other option below is an environment
 variable too, read when the server starts: no rebuild.
 
+On a platform, point its health check at `/robots.txt`, not `/`: `/` waits for the backend. The documentation's
+database needs a writable file: set `NUXT_CONTENT_DATABASE_FILENAME` to one (`/tmp/contents.sqlite` in the image).
+
 ```{note}
 `NUXT_API_BASE` was `NUXT_PUBLIC_API_BASE` before the backend URL became private. The old name is still read when
 `NUXT_API_BASE` is not set, and the server logs a warning when it starts; it will be removed in a future release.
@@ -61,9 +64,9 @@ backend can fail on a request the backend has since changed.
 
 ## Search engines
 
-The pages are drawn by script, so the server writes what a crawler or a link preview that runs none needs into the
-HTML it sends: the title, the description, the canonical link and the `og:` and `twitter:` tags of the path, and a
-`<noscript>` text with links to the pages, `<html lang>`, and structured data (JSON-LD: `WebSite`, `SoftwareApplication` and
+The server renders the pages as finished HTML, so a crawler or a link preview reads their text without running a
+script; the `<noscript>` text is the page's own summary. The head carries the title, the description, the canonical
+link and the `og:` and `twitter:` tags of the path, `<html lang>`, and structured data (JSON-LD: `WebSite`, `SoftwareApplication` and
 `Organization` on the home page, a `BreadcrumbList` on every other page that is in the index). Every page of the
 documentation has its own title, description and canonical link, with no query string, and `og:image` is a
 1200 x 630 picture of the app's icon and name (`pnpm gen:og-image` draws it). Every language has a URL of its own: English has none
